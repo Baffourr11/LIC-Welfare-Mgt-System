@@ -1,11 +1,8 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { demoMemberLedger, demoPayments, isDemoMode } from "@/lib/demo";
 
 const minor = (value: number | string | null | undefined) => Number(value ?? 0);
 
 export async function getMemberLedger() {
-  if (isDemoMode()) return demoMemberLedger;
-
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
   const { data: { user } } = await supabase.auth.getUser();
@@ -61,8 +58,6 @@ export async function getMemberLedger() {
 }
 
 export async function getMemberPaymentHistory() {
-  if (isDemoMode()) return demoPayments;
-
   const supabase = await createSupabaseServerClient();
   if (!supabase) return [];
   const { data: { user } } = await supabase.auth.getUser();

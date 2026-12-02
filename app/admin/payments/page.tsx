@@ -1,12 +1,10 @@
 import { ArrowLeftRight, Database } from "lucide-react";
 import { EmptyState, MoneyText, PageHeader } from "@/components/shared/welfare-ui";
+import { ExportActions } from "@/components/shared/export-actions";
 import { Badge } from "@/components/ui/badge";
 import { createSupabaseServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { demoAdminPayments, isDemoMode } from "@/lib/demo";
-import { ExportActions } from "@/components/shared/export-actions";
 
 export default async function PaymentsPage() {
-  const demo = isDemoMode();
   const supabase = await createSupabaseServerClient();
   const { data: payments, error } = supabase
     ? await supabase
@@ -16,9 +14,6 @@ export default async function PaymentsPage() {
         .limit(100)
     : { data: null, error: null };
 
-  const demoPayments = demo ? demoAdminPayments : null;
-  const effectivePayments = demo ? demoPayments : payments;
-
   return (
     <>
       <PageHeader
@@ -26,7 +21,7 @@ export default async function PaymentsPage() {
         title="Payments"
         description="Recent payments recorded to member accounts. Each payment is allocated to dues, advance contributions, or available credit."
       />
-      {!isSupabaseConfigured() && !demo ? (
+      {!isSupabaseConfigured() ? (
         <EmptyState
           icon={Database}
           title="Connect the welfare database"
@@ -38,7 +33,7 @@ export default async function PaymentsPage() {
           title="Payments could not be loaded"
           description="Check the Supabase connection and payment-management permission."
         />
-      ) : !effectivePayments?.length ? (
+      ) : !payments?.length ? (
         <EmptyState
           icon={ArrowLeftRight}
           title="No payments recorded"
@@ -46,7 +41,7 @@ export default async function PaymentsPage() {
         />
       ) : (
         <>
-          <ExportActions filename="faith-chapel-payments" rows={effectivePayments.map((payment) => ({ Received: new Date(payment.received_at).toLocaleDateString("en-GH"), Method: payment.method, Reference: payment.reference ?? "", Status: payment.status, Amount_GHS: Number(payment.amount) / 100 }))} printTargetId="payments-table" />
+          <ExportActions filename="faith-chapel-payments" rows={payments.map((payment) => ({ Received: new Date(payment.received_at).toLocaleDateString("en-GH"), Method: payment.method, Reference: payment.reference ?? "", Status: payment.status, Amount_GHS: Number(payment.amount) / 100 }))} printTargetId="payments-table" />
           <div id="payments-table" className="overflow-x-auto border border-[var(--line)] bg-white">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-[#f7f9f6] text-xs uppercase text-[var(--muted)]">
@@ -60,7 +55,7 @@ export default async function PaymentsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--line)]">
-                {effectivePayments.map((payment) => {
+                {payments.map((payment) => {
                   const member = Array.isArray(payment.members) ? payment.members[0] : payment.members;
                   const profile = Array.isArray(member?.profiles) ? member.profiles[0] : member?.profiles;
                   return (

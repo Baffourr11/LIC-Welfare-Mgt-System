@@ -54,11 +54,6 @@ export function MemberShell({ children }: { children: React.ReactNode }) {
 				<span className="hidden text-xs text-[var(--muted)] sm:inline">
 					Member services
 				</span>
-				{process.env.NEXT_PUBLIC_DEMO_MODE === "true" && (
-					<span className="rounded-full border border-[#ecd9b8] bg-[#fff7e9] px-2 py-1 text-[10px] font-bold uppercase text-[#81551a]">
-						Demo data
-					</span>
-				)}
 			</header>
 			<main className="mx-auto min-h-[calc(100vh-4rem)] max-w-5xl px-4 py-7 sm:px-7 md:py-9">
 				{children}

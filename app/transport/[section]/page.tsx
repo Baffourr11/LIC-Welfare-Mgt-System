@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { SectionPlaceholder } from "@/components/shared/section-placeholder";
-import { ExportActions } from "@/components/shared/export-actions";
-import { demoBuses, demoSchedules, demoBookings, isDemoMode } from "@/lib/demo";
 import { PageHeader } from "@/components/shared/welfare-ui";
+import { ExportActions } from "@/components/shared/export-actions";
 import { BookingActions } from "@/components/transport/booking-actions";
+import { createSupabaseServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 const sections = {
   buses: { title: "Buses", description: "Church buses and seating capacity; no bus revenue is managed here." },
@@ -14,32 +14,28 @@ const sections = {
   reports: { title: "Booking reports", description: "Operational booking occupancy and approval summaries." },
 } as const;
 
-async function TransportSectionContent({
-  params,
-}: {
-  params: Promise<{ section: string }>;
-}) {
+async function TransportSectionContent({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
   const content = sections[section as keyof typeof sections];
   if (!content) notFound();
+  const supabase = await createSupabaseServerClient();
+  if (!isSupabaseConfigured() || !supabase) return <SectionPlaceholder eyebrow="Transport" title={content.title} description="Connect Supabase to load live transport records." />;
 
-  if (isDemoMode()) {
-    if (section === "buses") return <><PageHeader eyebrow="Transport" title={content.title} description={content.description} /><ExportActions filename="faith-chapel-buses" rows={demoBuses.map((bus) => ({ Bus: bus.name, Capacity: bus.capacity, Active: bus.active }))} printTargetId="transport-buses" /><div id="transport-buses" className="overflow-x-auto border border-[var(--line)] bg-white"><table className="w-full min-w-[520px] text-left text-sm"><thead className="bg-[#f7f9f6] text-xs uppercase text-[var(--muted)]"><tr><th className="px-4 py-3">Bus</th><th className="px-4 py-3 text-right">Capacity</th></tr></thead><tbody className="divide-y divide-[var(--line)]">{demoBuses.map((bus) => <tr key={bus.id}><td className="px-4 py-3 font-medium">{bus.name}</td><td className="px-4 py-3 text-right">{bus.capacity}</td></tr>)}</tbody></table></div></>;
-    if (section === "schedules") return <><PageHeader eyebrow="Transport" title={content.title} description={content.description} /><ExportActions filename="faith-chapel-schedules" rows={demoSchedules.map((schedule) => ({ Destination: schedule.destination, Bus: schedule.bus, Departure: schedule.departure_at, Return: schedule.return_at, Capacity: schedule.capacity, Booked: schedule.booked, Available: schedule.capacity - schedule.booked, Status: schedule.status }))} printTargetId="transport-schedules" /><div id="transport-schedules" className="overflow-x-auto border border-[var(--line)] bg-white"><table className="w-full min-w-[820px] text-left text-sm"><thead className="bg-[#f7f9f6] text-xs uppercase text-[var(--muted)]"><tr><th className="px-4 py-3">Destination</th><th className="px-4 py-3">Bus</th><th className="px-4 py-3">Departure</th><th className="px-4 py-3">Seats</th><th className="px-4 py-3">Status</th></tr></thead><tbody className="divide-y divide-[var(--line)]">{demoSchedules.map((schedule) => <tr key={schedule.id}><td className="px-4 py-3 font-medium">{schedule.destination}</td><td className="px-4 py-3">{schedule.bus}</td><td className="px-4 py-3">{new Date(schedule.departure_at).toLocaleString("en-GH")}</td><td className="px-4 py-3">{schedule.booked} / {schedule.capacity}</td><td className="px-4 py-3">{schedule.status}</td></tr>)}</tbody></table></div></>;
-    if (section === "bookings") return <><PageHeader eyebrow="Transport" title={content.title} description={content.description} /><ExportActions filename="faith-chapel-bookings" rows={demoBookings.map((booking) => ({ Member: booking.member, Destination: booking.destination, Seats: booking.seats, Status: booking.status }))} printTargetId="transport-bookings" /><div id="transport-bookings" className="overflow-x-auto border border-[var(--line)] bg-white"><table className="w-full min-w-[680px] text-left text-sm"><thead className="bg-[#f7f9f6] text-xs uppercase text-[var(--muted)]"><tr><th className="px-4 py-3">Member</th><th className="px-4 py-3">Destination</th><th className="px-4 py-3">Seats</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-[var(--line)]">{demoBookings.map((booking) => <tr key={booking.id}><td className="px-4 py-3 font-medium">{booking.member}</td><td className="px-4 py-3">{booking.destination}</td><td className="px-4 py-3">{booking.seats}</td><td className="px-4 py-3 capitalize">{booking.status}</td><td className="px-4 py-3 text-right"><BookingActions bookingId={booking.id} currentStatus={booking.status} /></td></tr>)}</tbody></table></div></>;
+  if (section === "buses") {
+    const { data: buses } = await supabase.from("buses").select("id, name, capacity, active").order("name");
+    const rows = (buses ?? []).map((bus) => ({ Bus: bus.name, Capacity: bus.capacity, Active: bus.active }));
+    return <><PageHeader eyebrow="Transport" title={content.title} description={content.description} /><ExportActions filename="faith-chapel-buses" rows={rows} printTargetId="transport-buses" /><div id="transport-buses" className="overflow-x-auto border border-[var(--line)] bg-white"><table className="w-full min-w-[520px] text-left text-sm"><thead className="bg-[#f7f9f6] text-xs uppercase text-[var(--muted)]"><tr><th className="px-4 py-3">Bus</th><th className="px-4 py-3 text-right">Capacity</th></tr></thead><tbody className="divide-y divide-[var(--line)]">{(buses ?? []).map((bus) => <tr key={bus.id}><td className="px-4 py-3 font-medium">{bus.name}</td><td className="px-4 py-3 text-right">{bus.capacity}</td></tr>)}</tbody></table></div></>;
+  }
+
+  if (section === "bookings") {
+    const { data: bookings } = await supabase.from("bus_bookings").select("id, seats, status, schedules(destination), members(membership_number, profiles(full_name))").order("created_at", { ascending: false });
+    const rows = (bookings ?? []).map((booking) => { const schedule = Array.isArray(booking.schedules) ? booking.schedules[0] : booking.schedules; const member = Array.isArray(booking.members) ? booking.members[0] : booking.members; const profile = Array.isArray(member?.profiles) ? member.profiles[0] : member?.profiles; return { Member: profile?.full_name ?? "Member", Membership_Number: member?.membership_number ?? "", Destination: schedule?.destination ?? "", Seats: booking.seats, Status: booking.status }; });
+    return <><PageHeader eyebrow="Transport" title={content.title} description={content.description} /><ExportActions filename="faith-chapel-bookings" rows={rows} printTargetId="transport-bookings" /><div id="transport-bookings" className="overflow-x-auto border border-[var(--line)] bg-white"><table className="w-full min-w-[680px] text-left text-sm"><thead className="bg-[#f7f9f6] text-xs uppercase text-[var(--muted)]"><tr><th className="px-4 py-3">Member</th><th className="px-4 py-3">Destination</th><th className="px-4 py-3">Seats</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-[var(--line)]">{(bookings ?? []).map((booking) => { const schedule = Array.isArray(booking.schedules) ? booking.schedules[0] : booking.schedules; const member = Array.isArray(booking.members) ? booking.members[0] : booking.members; const profile = Array.isArray(member?.profiles) ? member.profiles[0] : member?.profiles; return <tr key={booking.id}><td className="px-4 py-3 font-medium">{profile?.full_name ?? "Member"}</td><td className="px-4 py-3">{schedule?.destination ?? "—"}</td><td className="px-4 py-3">{booking.seats}</td><td className="px-4 py-3 capitalize">{booking.status}</td><td className="px-4 py-3 text-right"><BookingActions bookingId={booking.id} currentStatus={booking.status} /></td></tr>; })}</tbody></table></div></>;
   }
 
   return <SectionPlaceholder eyebrow="Transport" title={content.title} description={content.description} />;
 }
 
-export default function TransportSectionPage({
-  params,
-}: {
-  params: Promise<{ section: string }>;
-}) {
-  return (
-    <Suspense fallback={<div className="min-h-52" />}>
-      <TransportSectionContent params={params} />
-    </Suspense>
-  );
+export default function TransportSectionPage({ params }: { params: Promise<{ section: string }> }) {
+  return <Suspense fallback={<div className="min-h-52" />}><TransportSectionContent params={params} /></Suspense>;
 }

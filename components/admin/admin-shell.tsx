@@ -116,9 +116,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="hidden text-xs font-medium text-[var(--muted)] md:block">WELFARE OFFICE <span className="px-1 text-[#bcc7be]">/</span> ADMINISTRATION</div>
           <div className="flex items-center gap-3">
-            {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && <span className="rounded-full border border-[#ecd9b8] bg-[#fff7e9] px-2 py-1 text-[10px] font-bold uppercase text-[#81551a]">Demo data</span>}
             <span className="hidden text-xs text-[var(--muted)] sm:inline">Ghana Cedi · GH₵</span>
-            <span className="grid size-9 place-items-center rounded-full bg-[#e6ede7] text-xs font-bold text-[var(--green-dark)]">WA</span>
           </div>
         </header>
         <main className="mx-auto h-[calc(100vh-4rem)] max-w-[1440px] overflow-y-auto px-4 py-7 pb-10 sm:px-6 md:px-8 md:py-9">
