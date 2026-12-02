@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f5f7f3;
+  --foreground: #19221c;
+  --surface: #ffffff;
+  --muted: #68766d;
+  --line: #e2e8e2;
+  --green: #2f6847;
+  --green-dark: #224b34;
+  --mint: #e4f0e7;
+  --coral: #c95d43;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+  min-height: 100vh;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #cfe2d4;
+  color: var(--green-dark);
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  [data-export-root="true"] *,
+  [data-export-root="true"] {
+    visibility: visible !important;
+  }
+  [data-export-root="true"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+  header,
+  aside,
+  nav,
+  button,
+  [aria-label="Export options"] {
+    display: none !important;
+  }
+}
