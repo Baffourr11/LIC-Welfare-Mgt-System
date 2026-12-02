@@ -17,6 +17,11 @@ export const metadata: Metadata = {
   title: "Faith Chapel Welfare | Member Care",
   description: "Welfare contributions and member support ledger.",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/LIC-logo.svg", type: "image/svg+xml" }],
+    shortcut: ["/LIC-logo.svg"],
+    apple: [{ url: "/LIC-logo.svg", type: "image/svg+xml" }],
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
