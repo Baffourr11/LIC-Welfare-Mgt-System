@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import {
-  ArrowLeftRight,
   Banknote,
-  Bell,
   BusFront,
-  ChartNoAxesCombined,
+  ChevronDown,
+  ChevronsLeft,
+  ChevronsRight,
   CircleHelp,
   HandHeart,
   LayoutDashboard,
-  LogOut,
   Menu,
   Settings2,
   UsersRound,
@@ -21,48 +21,53 @@ import type { LucideIcon } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { signOutAction } from "@/app/actions/auth";
 import Image from "next/image";
+import { AdminToolbar } from "@/components/admin/admin-toolbar";
+import { AccountMenu } from "@/components/shared/account-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const navigation: { label: string; href: string; icon: LucideIcon; group: string }[] = [
-  { label: "Overview", href: "/admin", icon: LayoutDashboard, group: "Workspace" },
-  { label: "Members", href: "/admin/members", icon: UsersRound, group: "Workspace" },
-  { label: "Contributions", href: "/admin/contributions", icon: Banknote, group: "Ledger" },
-  { label: "Payments", href: "/admin/payments", icon: ArrowLeftRight, group: "Ledger" },
-  { label: "Outstanding", href: "/admin/outstanding", icon: CircleHelp, group: "Ledger" },
-  { label: "Member credits", href: "/admin/credits", icon: Wallet, group: "Ledger" },
-  { label: "Assistance", href: "/admin/assistance", icon: HandHeart, group: "Welfare operations" },
-  { label: "Expenditure", href: "/admin/expenditure", icon: Banknote, group: "Welfare operations" },
-  { label: "Notifications", href: "/admin/notifications", icon: Bell, group: "Communication" },
-  { label: "Reports", href: "/admin/reports", icon: ChartNoAxesCombined, group: "Reporting" },
+  { label: "Overview", href: "/", icon: LayoutDashboard, group: "Workspace" },
+  { label: "Members", href: "/members", icon: UsersRound, group: "Workspace" },
+  { label: "Contributions", href: "/ledger/contributions", icon: Banknote, group: "Ledger" },
+  { label: "Payments", href: "/ledger/payments", icon: Banknote, group: "Ledger" },
+  { label: "Outstanding", href: "/ledger/outstanding", icon: CircleHelp, group: "Ledger" },
+  { label: "Member credits", href: "/ledger/member-credits", icon: Wallet, group: "Ledger" },
+  { label: "Assistance", href: "/welfare/assistance", icon: HandHeart, group: "Welfare operations" },
+  { label: "Expenditure", href: "/welfare/expenditure", icon: Banknote, group: "Welfare operations" },
+  { label: "Notifications", href: "/communication/notifications", icon: HandHeart, group: "Communication" },
+  { label: "Reports", href: "/reporting/reports", icon: LayoutDashboard, group: "Reporting" },
   { label: "Transport", href: "/transport", icon: BusFront, group: "Transport" },
-  { label: "Settings", href: "/admin/settings", icon: Settings2, group: "System" },
+  { label: "Settings", href: "/system/settings", icon: Settings2, group: "System" },
 ];
 
-function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavigationLinks({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname();
   const groups = [...new Set(navigation.map((item) => item.group))];
 
   return (
-    <nav className="space-y-6" aria-label="Welfare administration">
+    <nav className="space-y-5" aria-label="Welfare administration">
       {groups.map((group) => (
         <div key={group}>
-          <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.13em] text-[#94a198]">{group}</p>
+          {!collapsed && <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase text-muted-foreground">{group}</p>}
           <div className="space-y-1">
             {navigation.filter((item) => item.group === group).map(({ label, href, icon: Icon }) => {
-              const active = pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
+              const active = href === "/" ? pathname === "/" || pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
               return (
                 <Link
                   key={href}
                   href={href}
                   onClick={onNavigate}
+                  title={collapsed ? label : undefined}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
-                    active ? "bg-[var(--mint)] text-[var(--green-dark)]" : "text-[#68766d] hover:bg-[#f1f5f1] hover:text-[var(--foreground)]",
+                    "flex min-h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
+                    active ? "bg-[var(--green)] text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    collapsed && "justify-center px-0",
                   )}
                 >
                   <Icon className="size-[17px] shrink-0" aria-hidden="true" />
-                  <span>{label}</span>
+                  {!collapsed && <span>{label}</span>}
                 </Link>
               );
             })}
@@ -73,53 +78,104 @@ function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function Brand() {
+function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/admin" className="flex items-end gap-2" aria-label="Faith Chapel Welfare home">
-      <Image src="/LIC-logo.svg" alt="Faith Chapel Welfare" width={72} height={72} className="shrink-0" />
-      <span className="mb-1">
-        <span className="block text-sm font-bold leading-tight tracking-tight text-[var(--foreground)]">Faith Chapel</span>
-        <span className="block text-sm font-bold leading-tight tracking-tight text-[var(--foreground)]">Welfare</span>
-        <span className="mt-1 block text-[11px] text-[var(--muted)]">Member care & ledger</span>
+    <Link href="/" className={cn("flex items-center", compact ? "justify-center" : "gap-2.5")} aria-label="Faith Chapel Welfare home">
+      <span className="grid size-10 shrink-0 place-items-center rounded-md p-1.5">
+        <Image src="/LIC-logo.svg" alt="Faith Chapel Welfare" width={40} height={40} className="shrink-0" />
       </span>
+      {!compact && <span>
+        <span className="block text-sm font-bold leading-tight text-foreground">Faith Chapel</span>
+        <span className="block text-sm font-bold leading-tight text-foreground">Welfare</span>
+        <span className="mt-1 block text-[11px] text-muted-foreground">Member care & ledger</span>
+      </span>}
     </Link>
   );
 }
 
-export function AdminShell({ children }: { children: React.ReactNode }) {
+function BrandMark() {
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden md:flex">
-      <aside className="hidden w-[252px] shrink-0 overflow-y-auto border-r border-[var(--line)] bg-white px-4 py-6 md:block">
-        <div className="mb-9 px-2"><Brand /></div>
-        <NavigationLinks />
-        <div className="mt-8 border-t border-[var(--line)] pt-5">
-          <form action={signOutAction}>
-            <button className="flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-sm text-[var(--muted)] hover:bg-[#f1f5f1]" type="submit">
-              <LogOut className="size-4" aria-hidden="true" /> Sign out
-            </button>
-          </form>
+    <span className="grid size-10 shrink-0 place-items-center rounded-md p-1.5">
+      <Image src="/LIC-logo.svg" alt="" width={40} height={40} className="shrink-0" />
+    </span>
+  );
+}
+
+export function AdminShell({
+  children,
+  accountName,
+  accountEmail,
+}: {
+  children: React.ReactNode;
+  accountName: string;
+  accountEmail: string;
+}) {
+  const [collapsed, setCollapsed] = useState(false);
+  return (
+    <div className="min-h-screen bg-background md:flex md:h-screen md:overflow-hidden">
+      <aside className={cn("sticky top-0 hidden h-screen shrink-0 flex-col bg-card px-3 py-5 transition-[width] duration-200 md:flex", collapsed ? "w-[72px]" : "w-[232px]")}>
+        <div className={cn("sticky top-0 z-10 mb-7 flex shrink-0 items-center bg-card", collapsed ? "justify-center" : "justify-between px-1")}>
+          {collapsed ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setCollapsed(false)}
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+            >
+              <ChevronsRight className="size-5" />
+            </Button>
+          ) : (
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" title="Organization switcher" className="flex min-w-0 items-center gap-2 rounded-md p-1.5 text-left hover:bg-muted">
+                    <BrandMark />
+                    <span className="min-w-0"><span className="block truncate text-xs font-semibold">Faith Chapel</span><span className="block text-[10px] text-muted-foreground">Welfare office</span></span>
+                    <ChevronDown className="ml-auto size-3.5 text-muted-foreground" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-56">
+                  <DropdownMenuItem asChild><Link href="/system/settings"><Settings2 className="size-4" />Organization profile</Link></DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setCollapsed(true)}
+                aria-label="Collapse sidebar"
+                title="Collapse sidebar"
+              >
+                <ChevronsLeft className="size-4" />
+              </Button>
+            </>
+          )}
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <NavigationLinks collapsed={collapsed} />
         </div>
       </aside>
       <div className="min-w-0 flex-1 md:h-screen md:overflow-hidden">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--line)] bg-white/95 px-4 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 bg-card/95 px-4 shadow-[0_4px_18px_rgb(0_0_0/3%)] backdrop-blur-md md:px-7">
           <div className="flex items-center gap-3 md:hidden">
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Open navigation"><Menu className="size-5" /></Button>
               </SheetTrigger>
-              <SheetContent>
+                <SheetContent>
                 <div className="mb-8 mt-1"><Brand /></div>
                 <NavigationLinks />
               </SheetContent>
             </Sheet>
             <Brand />
           </div>
-          <div className="hidden text-xs font-medium text-[var(--muted)] md:block">WELFARE OFFICE <span className="px-1 text-[#bcc7be]">/</span> ADMINISTRATION</div>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-xs text-[var(--muted)] sm:inline">Ghana Cedi · GH₵</span>
+          <div className="hidden min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground md:flex"><span>Faith Chapel</span><span className="text-border">/</span><span className="truncate font-medium text-foreground">Welfare workspace</span></div>
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
+            <AdminToolbar />
+            <AccountMenu name={accountName} email={accountEmail} profileHref="/admin/profile" />
           </div>
         </header>
-        <main className="mx-auto h-[calc(100vh-4rem)] max-w-[1440px] overflow-y-auto px-4 py-7 pb-10 sm:px-6 md:px-8 md:py-9">
+        <main className="mx-auto h-[calc(100vh-3.5rem)] max-w-[1600px] overflow-y-auto px-4 py-6 pb-10 sm:px-6 md:px-7 md:py-7">
           {children}
         </main>
       </div>

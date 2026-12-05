@@ -19,13 +19,13 @@ export function SheetContent({
       <Dialog.Overlay className="fixed inset-0 z-40 bg-[#17241b]/35 data-[state=open]:animate-in" />
       <Dialog.Content
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[min(84vw,340px)] flex-col border-r border-[var(--line)] bg-[var(--surface)] p-5 shadow-xl outline-none",
+          "fixed inset-y-0 left-0 z-50 flex w-[min(84vw,340px)] flex-col bg-[var(--surface)] p-5 shadow-xl outline-none",
           className,
         )}
         {...props}
       >
         {children}
-        <Dialog.Close className="absolute right-4 top-4 rounded-md p-2 text-[var(--muted)] hover:bg-[#edf2ed]" aria-label="Close menu">
+        <Dialog.Close className="absolute right-4 top-4 rounded-md p-2 text-muted-foreground hover:bg-[#edf2ed]" aria-label="Close menu">
           <X className="size-4" />
         </Dialog.Close>
       </Dialog.Content>

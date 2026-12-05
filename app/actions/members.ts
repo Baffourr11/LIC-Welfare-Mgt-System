@@ -38,8 +38,8 @@ export async function createActiveMemberAction(
   const phone = String(formData.get("phone") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  if (!fullName || !email || password.length < 8) {
-    return { error: "Enter a name, email, and temporary password of at least 8 characters." };
+  if (!fullName || !email || phone.length > 40 || phone.replace(/\D/g, "").length < 7 || password.length < 8) {
+    return { error: "Enter a name, valid phone number, email, and temporary password of at least 8 characters." };
   }
 
   const admin = createClient(url, serviceRoleKey, {
@@ -75,18 +75,7 @@ export async function createActiveMemberAction(
   });
 
   revalidatePath("/admin/members");
+  revalidatePath("/members");
   revalidatePath("/admin");
   return { success: `${fullName} was created as an active member.` };
-}
-
-export async function approvePendingMemberAction(formData: FormData) {
-  const memberId = String(formData.get("member_id") ?? "").trim();
-  if (!/^[0-9a-f-]{36}$/i.test(memberId)) return;
-
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return;
-
-  await supabase.rpc("approve_member", { target_member_id: memberId });
-  revalidatePath("/admin/members");
-  revalidatePath("/admin");
 }

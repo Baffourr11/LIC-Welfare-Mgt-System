@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { PwaRegister } from "@/components/shared/pwa-register";
+import { AppToaster } from "@/components/shared/app-toaster";
+import { ThemeProvider } from "@/components/theme-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,10 +31,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        {children}
-        <PwaRegister />
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="faith-chapel-theme">
+          {children}
+          <AppToaster />
+          <PwaRegister />
+        </ThemeProvider>
       </body>
     </html>
   );
