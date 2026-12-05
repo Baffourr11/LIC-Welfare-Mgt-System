@@ -25,8 +25,9 @@ For a new, empty project, open **SQL Editor** and run these files in order:
 3. `supabase/migrations/202612030001_operations_workspace.sql`
 4. `supabase/migrations/202612040001_member_self_access.sql`
 5. `supabase/migrations/202612050001_paystack_payments.sql`
+6. `supabase/migrations/202612050002_fix_contribution_cycle_advance_reference.sql`
 
-These migrations create the welfare tables, auth profile/member creation trigger, roles, permissions, row-level security policies, payment functions, and operational workflows for assistance, expenses, notifications, settings, and transport management. The fourth migration makes new accounts active immediately and activates existing pending accounts; member registration no longer requires admin approval. The fifth migration adds secure Paystack transaction intents and verified-payment ledger posting. Do not run the initial schema against a database that already contains these objects; it is not an import or repeatable migration. Later migrations are safe to apply to the existing schema.
+These migrations create the welfare tables, auth profile/member creation trigger, roles, permissions, row-level security policies, payment functions, and operational workflows for assistance, expenses, notifications, settings, and transport management. The fourth migration makes new accounts active immediately and activates existing pending accounts; member registration no longer requires admin approval. The fifth migration adds secure Paystack transaction intents and verified-payment ledger posting. The sixth fixes contribution-cycle generation for existing databases. Do not run the initial schema against a database that already contains these objects; it is not an import or repeatable migration. Later migrations are safe to apply to the existing schema.
 
 ## 4. Bootstrap the first administrator
 
