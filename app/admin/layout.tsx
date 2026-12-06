@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { createSupabaseServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -6,6 +7,8 @@ import { createSupabaseServerClient, isSupabaseConfigured } from "@/lib/supabase
 const staffPermissions = ["access.manage", "members.manage", "contributions.manage", "payments.manage", "credits.manage", "overdrafts.authorize", "assistance.manage", "expenses.manage", "reports.view", "notifications.send", "transport.manage"];
 
 async function AdminLayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
+  await connection();
+
   if (isSupabaseConfigured()) {
     const supabase = await createSupabaseServerClient();
     const { data: { user } } = await supabase!.auth.getUser();

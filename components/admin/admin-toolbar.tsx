@@ -113,7 +113,7 @@ function CommandSearch() {
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]" />
-          <Dialog.Content className="fixed left-1/2 top-[16vh] z-50 w-[min(92vw,560px)] -translate-x-1/2 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-2xl focus:outline-none">
+          <Dialog.Content className="fixed left-1/2 top-[16vh] z-50 w-[min(92vw,560px)] -translate-x-1/2 overflow-hidden rounded-xl border-0 bg-popover text-popover-foreground shadow-2xl focus:outline-none">
             <Dialog.Title className="sr-only">Search the welfare workspace</Dialog.Title>
             <div className="flex items-center gap-3 border-b px-4">
               <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -146,7 +146,7 @@ export function AdminToolbar() {
         <DropdownMenuTrigger asChild>
           <Button size="sm" className="shrink-0 gap-1.5"><Plus className="size-4" /><span className="hidden sm:inline">Quick action</span><ChevronDown className="hidden size-3.5 sm:block" /></Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuContent align="end" className="w-64 border-0">
           <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold text-muted-foreground">CREATE NEW</p>
           {actions.map(({ label, href, icon: Icon }) => (
             <DropdownMenuItem key={label} asChild>

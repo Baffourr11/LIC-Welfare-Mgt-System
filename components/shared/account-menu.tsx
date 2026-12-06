@@ -60,7 +60,7 @@ export function AccountMenu({
             <ChevronDown className="hidden size-3.5 text-muted-foreground sm:block" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuContent align="end" className="w-60 border-0">
           <div className="px-2.5 py-2">
             <p className="truncate text-sm font-medium">{name}</p>
             <p className="truncate text-xs text-muted-foreground">{email}</p>
