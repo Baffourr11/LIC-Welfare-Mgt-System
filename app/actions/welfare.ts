@@ -106,6 +106,8 @@ export async function recordPaymentAction(
   revalidatePath("/home");
   revalidatePath("/account");
   revalidatePath("/history");
+  revalidatePath("/finance");
+  revalidatePath("/my-finance");
   revalidatePath("/admin");
   revalidatePath("/admin/payments");
   return { success: "Payment recorded and allocated to the ledger." };

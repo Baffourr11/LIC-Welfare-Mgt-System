@@ -9,13 +9,12 @@ import {
   ChevronDown,
   ChevronsLeft,
   ChevronsRight,
-  CircleHelp,
+  CalendarDays,
   HandHeart,
   LayoutDashboard,
   Menu,
   Settings2,
   UsersRound,
-  Wallet,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -29,20 +28,19 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 const navigation: { label: string; href: string; icon: LucideIcon; group: string }[] = [
   { label: "Overview", href: "/", icon: LayoutDashboard, group: "Workspace" },
   { label: "Members", href: "/members", icon: UsersRound, group: "Workspace" },
-  { label: "Contributions", href: "/ledger/contributions", icon: Banknote, group: "Ledger" },
-  { label: "Payments", href: "/ledger/payments", icon: Banknote, group: "Ledger" },
-  { label: "Outstanding", href: "/ledger/outstanding", icon: CircleHelp, group: "Ledger" },
-  { label: "Member credits", href: "/ledger/member-credits", icon: Wallet, group: "Ledger" },
+  { label: "Finance", href: "/finance", icon: Banknote, group: "Ledger" },
   { label: "Assistance", href: "/welfare/assistance", icon: HandHeart, group: "Welfare operations" },
   { label: "Expenditure", href: "/welfare/expenditure", icon: Banknote, group: "Welfare operations" },
   { label: "Notifications", href: "/communication/notifications", icon: HandHeart, group: "Communication" },
   { label: "Reports", href: "/reporting/reports", icon: LayoutDashboard, group: "Reporting" },
   { label: "Transport", href: "/transport", icon: BusFront, group: "Transport" },
+  { label: "Church life", href: "/church-life", icon: CalendarDays, group: "Community" },
   { label: "Settings", href: "/system/settings", icon: Settings2, group: "System" },
 ];
 
 function NavigationLinks({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname();
+  const currentPath = normalizeAdminPath(pathname);
   const groups = [...new Set(navigation.map((item) => item.group))];
 
   return (
@@ -52,7 +50,7 @@ function NavigationLinks({ onNavigate, collapsed = false }: { onNavigate?: () =>
           {!collapsed && <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase text-muted-foreground">{group}</p>}
           <div className="space-y-1">
             {navigation.filter((item) => item.group === group).map(({ label, href, icon: Icon }) => {
-              const active = href === "/" ? pathname === "/" || pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+              const active = href === "/" ? currentPath === "/" : currentPath === href || currentPath.startsWith(`${href}/`);
               return (
                 <Link
                   key={href}
@@ -76,6 +74,10 @@ function NavigationLinks({ onNavigate, collapsed = false }: { onNavigate?: () =>
       ))}
     </nav>
   );
+}
+
+function normalizeAdminPath(pathname: string) {
+  return pathname.replace(/^\/admin(?=\/|$)/, "") || "/";
 }
 
 function Brand({ compact = false }: { compact?: boolean }) {
@@ -111,6 +113,14 @@ export function AdminShell({
   accountEmail: string;
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  const pathname = usePathname();
+  const currentPath = normalizeAdminPath(pathname);
+  const currentDestination = navigation
+    .filter((item) => currentPath === item.href || (item.href !== "/" && currentPath.startsWith(`${item.href}/`)))
+    .sort((first, second) => second.href.length - first.href.length)[0];
+  const currentLabel = currentPath === "/"
+    ? "Welfare workspace"
+    : currentDestination?.label ?? currentPath.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ") ?? "Workspace";
   return (
     <div className="min-h-screen bg-background md:flex md:h-screen md:overflow-hidden">
       <aside className={cn("sticky top-0 hidden h-screen shrink-0 flex-col bg-card px-3 py-5 transition-[width] duration-200 md:flex", collapsed ? "w-[72px]" : "w-[232px]")}>
@@ -157,7 +167,7 @@ export function AdminShell({
       </aside>
       <div className="min-w-0 flex-1 md:h-screen md:overflow-hidden">
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 bg-card/95 px-4 shadow-[0_4px_18px_rgb(0_0_0/3%)] backdrop-blur-md md:px-7">
-          <div className="flex items-center gap-3 md:hidden">
+          <div className="flex shrink-0 items-center gap-2 md:hidden sm:gap-3">
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Open navigation"><Menu className="size-5" /></Button>
@@ -167,9 +177,13 @@ export function AdminShell({
                 <NavigationLinks />
               </SheetContent>
             </Sheet>
-            <Brand />
+            <Brand compact />
           </div>
-          <div className="hidden min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground md:flex"><span>Faith Chapel</span><span className="text-border">/</span><span className="truncate font-medium text-foreground">Welfare workspace</span></div>
+          <nav className="hidden min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground md:flex" aria-label="Breadcrumb">
+            <Link href="/" className="shrink-0 hover:text-foreground">Faith Chapel</Link>
+            {currentPath !== "/" && <span aria-hidden="true" className="text-border">/</span>}
+            <span aria-current="page" className="truncate font-medium text-foreground">{currentLabel}</span>
+          </nav>
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <AdminToolbar />
             <AccountMenu name={accountName} email={accountEmail} profileHref="/admin/profile" />

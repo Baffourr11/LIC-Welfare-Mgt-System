@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { createSupabaseServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
-const staffPermissions = ["access.manage", "members.manage", "contributions.manage", "payments.manage", "credits.manage", "overdrafts.authorize", "assistance.manage", "expenses.manage", "reports.view", "notifications.send", "transport.manage"];
+const staffPermissions = ["access.manage", "members.manage", "contributions.manage", "payments.manage", "credits.manage", "overdrafts.authorize", "assistance.manage", "expenses.manage", "reports.view", "notifications.send", "transport.manage", "events.manage", "giving.manage", "volunteers.manage", "care.manage", "facilities.manage", "members.bulk"];
 
 async function AdminLayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
   await connection();

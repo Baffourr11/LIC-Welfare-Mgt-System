@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowRight, Banknote, CalendarClock, Database, HandHeart, UsersRound, Wallet } from "lucide-react";
 import { CollectionsChart, MemberStatusChart } from "@/components/admin/dashboard-charts";
 import { EmptyState, MoneyText, PageHeader, StatCard } from "@/components/shared/welfare-ui";
@@ -7,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getAdminDashboardData } from "@/lib/welfare/queries";
 
 export default async function AdminDashboard() {
+  await connection();
   const data = await getAdminDashboardData();
 
   return (
@@ -70,7 +72,7 @@ export default async function AdminDashboard() {
                 <CardTitle className="text-base">Recent payments</CardTitle>
                 <CardDescription>Latest recorded transactions in the welfare ledger</CardDescription>
               </div>
-              <Link href="/admin/payments" className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline">
+              <Link href="/finance?tab=payments" className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline">
                 All payments <ArrowRight className="size-4" />
               </Link>
             </CardHeader>

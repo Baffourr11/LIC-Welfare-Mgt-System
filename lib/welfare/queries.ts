@@ -221,6 +221,55 @@ export async function getMemberLedger() {
   };
 }
 
+export async function getMemberActivity() {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return [];
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+
+  const { data: member } = await supabase.from("members").select("id").eq("profile_id", user.id).maybeSingle();
+  if (!member) return [];
+
+  const [paymentsResult, requestsResult, bookingsResult] = await Promise.all([
+    supabase.from("payments").select("id, amount, method, status, received_at").eq("member_id", member.id).order("received_at", { ascending: false }).limit(5),
+    supabase.from("welfare_requests").select("id, category, status, created_at").eq("member_id", member.id).order("created_at", { ascending: false }).limit(5),
+    supabase.from("bus_bookings").select("id, seats, status, created_at, schedule:bus_schedules(destination)").eq("member_id", member.id).order("created_at", { ascending: false }).limit(5),
+  ]);
+
+  const paymentEvents = (paymentsResult.data ?? []).map((payment) => ({
+    id: `payment-${payment.id}`,
+    kind: "payment" as const,
+    title: "Payment",
+    detail: payment.status === "recorded" ? payment.method.replaceAll("_", " ") : `Payment ${payment.status}`,
+    happenedAt: payment.received_at,
+    href: "/my-finance?tab=payments",
+    amountMinor: minor(payment.amount),
+  }));
+  const requestEvents = (requestsResult.data ?? []).map((request) => ({
+    id: `request-${request.id}`,
+    kind: "request" as const,
+    title: request.category || "Welfare request",
+    detail: `Request ${request.status}`,
+    happenedAt: request.created_at,
+    href: "/account",
+  }));
+  const bookingEvents = (bookingsResult.data ?? []).map((booking) => {
+    const schedule = Array.isArray(booking.schedule) ? booking.schedule[0] : booking.schedule;
+    return {
+      id: `booking-${booking.id}`,
+      kind: "booking" as const,
+      title: schedule?.destination ?? "Transport booking",
+      detail: `${booking.seats} ${booking.seats === 1 ? "seat" : "seats"} · ${booking.status}`,
+      happenedAt: booking.created_at,
+      href: "/bookings",
+    };
+  });
+
+  return [...paymentEvents, ...requestEvents, ...bookingEvents]
+    .sort((first, second) => Date.parse(second.happenedAt) - Date.parse(first.happenedAt))
+    .slice(0, 8);
+}
+
 export async function getMemberPaymentHistory() {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return [];

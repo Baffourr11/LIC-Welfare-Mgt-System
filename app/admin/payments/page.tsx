@@ -56,10 +56,11 @@ export default async function PaymentsPage({ searchParams }: { searchParams?: Pr
             <Card className="min-w-0 overflow-hidden">
               <CardHeader className="space-y-1 px-5 py-4"><CardTitle className="text-base">Payment ledger</CardTitle><CardDescription>Search recent receipts and member transactions.</CardDescription></CardHeader>
               <CardContent className="p-0">
-                <form action="/ledger/payments" method="get" className="flex flex-wrap items-center gap-2 bg-muted/50 p-3">
+                <form action="/finance" method="get" className="flex flex-wrap items-center gap-2 bg-muted/50 p-3">
+                  <input type="hidden" name="tab" value="payments" />
                   <Input name="search" type="search" defaultValue={searchParamsValue?.search ?? ""} placeholder="Search receipt, member or reference" className="h-9 max-w-sm" />
                   <Button type="submit" size="sm" variant="secondary">Search</Button>
-                  {search && <Button asChild size="sm" variant="ghost"><Link href="/ledger/payments">Clear</Link></Button>}
+                  {search && <Button asChild size="sm" variant="ghost"><Link href="/finance?tab=payments">Clear</Link></Button>}
                   <span className="ml-auto text-xs text-muted-foreground">{visiblePayments.length.toLocaleString("en-GH")} recent records</span>
                 </form>
                 {!visiblePayments.length ? <div className="px-5 py-8"><EmptyState icon={ArrowLeftRight} title={search ? "No matching payments" : "No payments recorded"} description={search ? "Try a different member name, membership number, or reference." : "Recorded payments will appear here after they are allocated to the ledger."} /></div> : <>

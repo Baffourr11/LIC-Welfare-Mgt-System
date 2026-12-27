@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
         kind: "Payment",
         label: payment.reference || `Receipt ${payment.id.slice(0, 8).toUpperCase()}`,
         detail: `${profile?.full_name ?? "Member"} · ${new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS" }).format(Number(payment.amount) / 100)}`,
-        href: `/ledger/payments?search=${encodeURIComponent(payment.reference ?? payment.id)}`,
+        href: `/finance?tab=payments&search=${encodeURIComponent(payment.reference ?? payment.id)}`,
       });
     });
   }

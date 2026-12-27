@@ -38,6 +38,7 @@ const destinations = [
   { group: "Communication", label: "Notifications", href: "/communication/notifications", terms: "broadcast messages" },
   { group: "Reporting", label: "Reports", href: "/reporting/reports", terms: "exports statements" },
   { group: "Transport", label: "Transport", href: "/transport", terms: "buses routes bookings" },
+  { group: "Community", label: "Church life", href: "/church-life", terms: "events attendance giving pledges volunteers pastoral rooms facilities" },
   { group: "System", label: "Settings", href: "/system/settings", terms: "roles preferences" },
 ];
 
@@ -47,6 +48,7 @@ const actions = [
   { label: "Log welfare assistance", href: "/welfare/assistance", icon: HandHeart },
   { label: "Record expenditure", href: "/welfare/expenditure", icon: ArrowDownLeft },
   { label: "Send notification", href: "/communication/notifications", icon: Bell },
+  { label: "Create church event", href: "/church-life#events", icon: CalendarPlus },
 ];
 
 type SearchRecord = { kind: string; label: string; detail: string; href: string };
@@ -105,9 +107,9 @@ function CommandSearch() {
 
   return (
     <>
-      <Button variant="ghost" size="sm" className="w-44 justify-start gap-2 rounded-lg bg-muted/70 px-2.5 text-muted-foreground hover:bg-muted sm:w-64" onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="sm" aria-label="Search the welfare workspace" title="Search" className="w-9 shrink-0 justify-center gap-2 rounded-lg bg-muted/70 px-0 text-muted-foreground hover:bg-muted sm:w-64 sm:justify-start sm:px-2.5" onClick={() => setOpen(true)}>
         <Search className="size-4" aria-hidden="true" />
-        <span className="flex-1 text-left">Search anything...</span>
+        <span className="hidden flex-1 text-left sm:block">Search anything...</span>
         <kbd className="hidden items-center gap-0.5 rounded border bg-muted px-1.5 py-0.5 text-[10px] sm:inline-flex"><Command className="size-3" />K</kbd>
       </Button>
       <Dialog.Root open={open} onOpenChange={setOpen}>

@@ -92,13 +92,18 @@ export function EmptyState({
   );
 }
 
-export function StatusBadge({ status }: { status: "pending" | "active" | "suspended" | "open" | "closed" }) {
+type Status = "pending" | "active" | "suspended" | "open" | "closed" | "approved" | "rejected" | "cancelled";
+
+export function StatusBadge({ status }: { status: Status }) {
   const classes = {
     pending: "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300",
     active: "border-primary/20 bg-primary/10 text-primary",
     suspended: "border-destructive/25 bg-destructive/10 text-destructive",
     open: "border-primary/20 bg-primary/10 text-primary",
     closed: "border-border bg-muted text-muted-foreground",
+    approved: "border-primary/20 bg-primary/10 text-primary",
+    rejected: "border-destructive/25 bg-destructive/10 text-destructive",
+    cancelled: "border-border bg-muted text-muted-foreground",
   };
   return <Badge className={classes[status]}>{status}</Badge>;
 }
