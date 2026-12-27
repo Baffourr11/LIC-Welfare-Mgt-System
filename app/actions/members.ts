@@ -38,9 +38,11 @@ export async function createActiveMemberAction(
   const phone = String(formData.get("phone") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  if (!fullName || !email || password.length < 8) {
-    return { error: "Enter a name, email, and temporary password of at least 8 characters." };
+  if (!fullName || !email || phone.length > 40 || phone.replace(/\D/g, "").length < 7 || password.length < 8) {
+    return { error: "Enter a name, valid phone number, email, and temporary password of at least 8 characters." };
   }
+  const detailsError = validateMemberDetails(formData);
+  if (detailsError) return { error: detailsError };
 
   const admin = createClient(url, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -55,38 +57,90 @@ export async function createActiveMemberAction(
     return { error: error?.message ?? "The member account could not be created." };
   }
 
-  await admin.from("profiles").update({
+  const details = readMemberDetails(formData);
+  const { error: profileUpdateError } = await access.supabase.from("profiles").update({
     status: "active",
     full_name: fullName,
     phone: phone || null,
+    ...details,
   }).eq("id", data.user.id);
+  if (profileUpdateError) {
+    await admin.auth.admin.deleteUser(data.user.id);
+    return { error: `Profile details could not be saved, so the new account was removed. ${profileUpdateError.message}` };
+  }
 
-  await admin.from("members").update({
+  const { error: memberUpdateError } = await access.supabase.from("members").update({
     approved_by: access.user.id,
     approved_at: new Date().toISOString(),
   }).eq("profile_id", data.user.id);
-
-  await admin.from("audit_logs").insert({
-    actor_id: access.user.id,
-    action: "member.created_active",
-    entity_type: "member",
-    entity_id: data.user.id,
-    details: { email },
-  });
+  if (memberUpdateError) {
+    await admin.auth.admin.deleteUser(data.user.id);
+    return { error: `Membership details could not be saved, so the new account was removed. ${memberUpdateError.message}` };
+  }
 
   revalidatePath("/admin/members");
+  revalidatePath("/members");
   revalidatePath("/admin");
   return { success: `${fullName} was created as an active member.` };
 }
 
-export async function approvePendingMemberAction(formData: FormData) {
-  const memberId = String(formData.get("member_id") ?? "").trim();
-  if (!/^[0-9a-f-]{36}$/i.test(memberId)) return;
+const detailFields = [
+  "gender", "marital_status", "occupation", "house_number", "residential_address",
+  "digital_address", "hometown", "nationality", "emergency_contact_name", "emergency_contact_phone",
+] as const;
 
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return;
+function readMemberDetails(formData: FormData) {
+  const details: Record<string, string | null> = {};
+  for (const field of detailFields) {
+    const value = String(formData.get(field) ?? "").trim();
+    details[field] = value || null;
+  }
+  const dateOfBirth = String(formData.get("date_of_birth") ?? "").trim();
+  details.date_of_birth = dateOfBirth || null;
+  return details;
+}
 
-  await supabase.rpc("approve_member", { target_member_id: memberId });
+function validateMemberDetails(formData: FormData) {
+  const details = readMemberDetails(formData);
+  if (details.gender && !["Female", "Male", "Prefer not to say"].includes(details.gender)) return "Choose a valid gender option.";
+  if (details.marital_status && !["Single", "Married", "Divorced", "Widowed", "Separated"].includes(details.marital_status)) return "Choose a valid marital status.";
+  for (const [field, value] of Object.entries(details)) {
+    if (value && value.length > (field === "residential_address" ? 500 : 160)) return "Member details are too long. Shorten the text and try again.";
+  }
+  const dateOfBirth = details.date_of_birth;
+  if (dateOfBirth) {
+    const parsedDate = new Date(`${dateOfBirth}T00:00:00Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(parsedDate.valueOf()) || parsedDate.toISOString().slice(0, 10) !== dateOfBirth || dateOfBirth > new Date().toISOString().slice(0, 10)) return "Enter a valid date of birth that is not in the future.";
+  }
+  return null;
+}
+
+export async function updateMemberDetailsAction(
+  _state: MemberActionState,
+  formData: FormData,
+): Promise<MemberActionState> {
+  const access = await requireMemberManager();
+  if (access.error || !access.supabase || !access.user) {
+    return { error: access.error ?? "Unable to manage members." };
+  }
+
+  const profileId = String(formData.get("profile_id") ?? "").trim();
+  const fullName = String(formData.get("full_name") ?? "").trim();
+  const phone = String(formData.get("phone") ?? "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(profileId) || !fullName || fullName.length > 160 || (phone && (phone.length > 40 || phone.replace(/\D/g, "").length < 7))) {
+    return { error: "Enter a valid name, phone number, and date of birth." };
+  }
+  const detailsError = validateMemberDetails(formData);
+  if (detailsError) return { error: detailsError };
+
+  const { data: updated, error } = await access.supabase.from("profiles").update({
+    full_name: fullName,
+    phone: phone || null,
+    ...readMemberDetails(formData),
+  }).eq("id", profileId).select("id").maybeSingle();
+  if (error || !updated) return { error: "Member details could not be saved. Check that the member profile migration has been applied." };
   revalidatePath("/admin/members");
-  revalidatePath("/admin");
+  revalidatePath("/members");
+  revalidatePath("/profile");
+  return { success: "Member details updated." };
 }

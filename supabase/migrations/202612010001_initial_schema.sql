@@ -356,7 +356,7 @@ declare
   cycle_id uuid;
   active_member record;
   obligation_id uuid;
-  advance_id uuid;
+  member_advance_id uuid;
   advance_credit record;
   amount_due bigint;
   amount_available bigint;
@@ -387,8 +387,8 @@ begin
     insert into public.member_advances (member_id)
     values (active_member.member_id)
     on conflict (member_id) do update set updated_at = now()
-    returning id into advance_id;
-    perform 1 from public.member_advances where id = advance_id for update;
+    returning id into member_advance_id;
+    perform 1 from public.member_advances where id = member_advance_id for update;
 
     amount_due := flat_amount;
     for advance_credit in
@@ -397,7 +397,7 @@ begin
       from public.advance_transactions transaction
       left join public.payment_allocations allocation
         on allocation.source_advance_transaction_id = transaction.id
-      where transaction.advance_id = advance_id
+      where transaction.advance_id = member_advance_id
       group by transaction.id, transaction.amount, transaction.created_at
       having transaction.amount - coalesce(sum(allocation.amount), 0) > 0
       order by transaction.created_at, transaction.id
@@ -413,7 +413,7 @@ begin
     if amount_applied > 0 then
       update public.member_advances
       set cached_balance = cached_balance - amount_applied, updated_at = now()
-      where id = advance_id;
+      where id = member_advance_id;
     end if;
   end loop;
 

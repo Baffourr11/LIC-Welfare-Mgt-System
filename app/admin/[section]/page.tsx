@@ -1,33 +1,13 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { SectionPlaceholder } from "@/components/shared/section-placeholder";
+import { redirect } from "next/navigation";
 
-const sections = {
-  assistance: {
-    title: "Welfare assistance",
-    description:
-      "Receive requests, review eligibility, and record approved welfare support.",
-  },
-  expenditure: {
-    title: "Welfare expenditure",
-    description:
-      "Record authorized welfare expenses separately from contributions and member dues.",
-  },
-  notifications: {
-    title: "Notifications",
-    description:
-      "Create announcements and target members by role or outstanding dues.",
-  },
-  reports: {
-    title: "Welfare reports",
-    description:
-      "Review welfare contributions, payments, dues, credit, and operational summaries.",
-  },
-  settings: {
-    title: "Settings",
-    description:
-      "Manage flat contribution policy, role permissions, and system preferences.",
-  },
+const destinations = {
+  assistance: "/welfare/assistance",
+  expenditure: "/welfare/expenditure",
+  notifications: "/communication/notifications",
+  reports: "/reporting/reports",
+  settings: "/system/settings",
 } as const;
 
 async function AdminSectionContent({
@@ -36,15 +16,9 @@ async function AdminSectionContent({
   params: Promise<{ section: string }>;
 }) {
   const { section } = await params;
-  const content = sections[section as keyof typeof sections];
-  if (!content) notFound();
-  return (
-    <SectionPlaceholder
-      eyebrow="Welfare administration"
-      title={content.title}
-      description={content.description}
-    />
-  );
+  const destination = destinations[section as keyof typeof destinations];
+  if (!destination) notFound();
+  return redirect(destination);
 }
 
 export default function AdminSectionPage({
